@@ -19,5 +19,7 @@
 	<library path="fixtures/shapes.swf" name="shapes_json" type="animate" generate="false" preload="true"/>
 	<library path="fixtures/shapes.swf" name="shapes_binary" type="animate-binary" generate="false" preload="true"/>
 
+	<!-- OpenFL 9.4 and later only start utest apps on HTML5 with this define -->
+	<haxedef name="openfl_enable_utest_legacy_mode" if="html5"/>
 	<template path="templates" if="html5"/>
 </project>

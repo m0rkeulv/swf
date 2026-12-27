@@ -1,4 +1,4 @@
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE.md) [![Haxelib Version](https://img.shields.io/github/tag/openfl/swf.svg?style=flat&label=haxelib)](http://lib.haxe.org/p/swf)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE.md) [![Haxelib Version](https://img.shields.io/github/tag/openfl/swf.svg?style=flat&label=haxelib)](https://lib.haxe.org/p/swf)
 
 SWF
 ===
@@ -26,6 +26,37 @@ There are three primary code paths within the library:
  Type "animate-binary" is the "animate" format with its document stored as `data.bin` instead of `data.json`: the same symbols, written by `AnimateBinaryWriter` and read by `AnimateBinaryReader` straight into the library without a text parse. On native targets, where `Json.parse` is written in Haxe, loading a vector-heavy library is around eight times faster; browsers parse JSON natively, so "animate" stays the better choice for html5. Pick per target with `if` / `unless` on the library tag. Everything else is shared with "animate": the ZIP, the bitmaps, `generate`, `AnimateLibrary` and its API.
 
 This library can be called automatically by the OpenFL/Lime command-line tools to process `<library />` tags, or it can be used on the command-line to process SWF files into Animate ZIP files.
+
+Compact Animate timelines
+=========================
+
+Projects with large Animate libraries may define
+`swf_compact_animate_timelines` to keep serialized timeline events in compact
+numeric buffers. The default parser creates one `AnimateFrame` and
+`AnimateFrameObject` graph for every frame and event, including separate
+matrix, color-transform and filter objects. The compact mode decodes these
+values directly during playback, reducing retained managed memory and the
+amount of graph traversal performed by full garbage collections. Filters are
+rare, so they are still kept parsed.
+
+Hardware-only Animate bitmap cache
+==================================
+
+Native hardware-rendered projects may define `swf_hardware_bitmap_cache` to
+share each Animate bitmap asset between bitmap instances. After its texture is
+uploaded, the decoded CPU image is released. OpenFL draws shape paths in
+software, which reads the pixels of bitmap fills, so bitmaps used by shapes
+keep one shared readable `BitmapData` instead.
+
+This mode is opt-in because cached bitmap assets used by direct `Bitmap`
+instances become non-readable. Pixel read/write APIs and software-renderer
+fallback are not supported for those bitmaps, and their textures cannot be
+restored after a graphics context is lost.
+
+The exported Animate asset format does not change, and standard timeline
+playback remains compatible. This mode is opt-in because code that accesses
+`AnimateSpriteSymbol.frames` directly will not receive the eagerly expanded
+legacy metadata.
 
 
 Usage

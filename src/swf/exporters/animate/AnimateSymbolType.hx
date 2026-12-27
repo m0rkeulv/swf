@@ -10,4 +10,6 @@ package swf.exporters.animate;
 	public var SHAPE = 4;
 	public var SPRITE = 5;
 	public var STATIC_TEXT = 6;
+	public var SOUND = 7;
+	public var MORPH_SHAPE = 8;
 }

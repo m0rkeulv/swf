@@ -21,6 +21,8 @@ class AnimateDocumentFrameObject
 	public var visible:Null<Bool>;
 	public var blendMode:String;
 	public var cacheAsBitmap:Null<Bool>;
+	/** How far a morph shape is between its start (0) and its end (65535). **/
+	public var ratio:Null<Int>;
 	/** The AMF object of a PlaceObject4 tag. **/
 	public var metaData:Dynamic;
 

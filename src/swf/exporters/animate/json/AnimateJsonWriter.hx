@@ -58,7 +58,9 @@ class AnimateJsonWriter
 			case BUTTON: button(cast symbol);
 			case DYNAMIC_TEXT: dynamicText(cast symbol);
 			case FONT: font(cast symbol);
+			case MORPH_SHAPE: morphShape(cast symbol);
 			case SHAPE: shape(cast symbol);
+			case SOUND: sound(cast symbol);
 			case SPRITE: sprite(cast symbol);
 			case STATIC_TEXT: staticText(cast symbol);
 			default: throw "AnimateJsonWriter: unknown symbol type " + symbol.type;
@@ -141,12 +143,31 @@ class AnimateJsonWriter
 		int("type", symbol.type);
 	}
 
+	private function morphShape(symbol:AnimateDocumentMorphShape):Void
+	{
+		string("baseClassName", symbol.baseClassName);
+		string("className", symbol.className);
+		int("id", symbol.id);
+		numbers("ratios", symbol.ratios);
+		tokens("shapes", symbol.shapes);
+		int("type", symbol.type);
+	}
+
 	private function shape(symbol:AnimateDocumentShape):Void
 	{
 		string("baseClassName", symbol.baseClassName);
 		string("className", symbol.className);
 		tokens("commands", symbol.commands);
 		int("id", symbol.id);
+		int("type", symbol.type);
+	}
+
+	private function sound(symbol:AnimateDocumentSound):Void
+	{
+		string("baseClassName", symbol.baseClassName);
+		string("className", symbol.className);
+		int("id", symbol.id);
+		string("path", symbol.path);
 		int("type", symbol.type);
 	}
 
@@ -209,6 +230,7 @@ class AnimateJsonWriter
 			dynamicValue(object.metaData);
 		}
 		string("name", object.name);
+		int("ratio", object.ratio);
 		int("symbol", object.symbol);
 		int("type", object.type);
 		bool("visible", object.visible);
