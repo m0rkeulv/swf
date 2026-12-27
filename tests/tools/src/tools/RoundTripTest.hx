@@ -123,7 +123,8 @@ class RoundTripTest extends Test
 		Assert.equals(3, morphShape.shapes.length);
 		Assert.isFalse(exporter.libraryData.symbols.exists(2));
 		var ratios = [];
-		for (frame in (exporter.libraryData.symbols.get(10).frames : Array<Dynamic>))
+		var morphClip:Dynamic = exporter.libraryData.symbols.get(10);
+		for (frame in (morphClip.frames : Array<Dynamic>))
 		{
 			for (object in (frame.objects : Array<Dynamic>))
 			{

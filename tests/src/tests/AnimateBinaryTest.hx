@@ -362,8 +362,9 @@ class AnimateBinaryTest extends Test
 **/
 class SymbolCompare
 {
-	// runtime state the library fills in later, not part of the data
-	static var IGNORED = ["library", "rendered"];
+	// runtime state the library fills in later, not part of the data; with compact timelines the JSON
+	// loader keeps the frames in buffers and leaves `frames` empty, the binary reader keeps the frames
+	static var IGNORED = ["library", "rendered" #if swf_compact_animate_timelines, "frames", "compactTimeline" #end];
 	static inline var RELATIVE_EPSILON = 1e-12;
 
 	public static function difference(a:Dynamic, b:Dynamic, path:String):String

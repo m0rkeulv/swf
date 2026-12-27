@@ -14,6 +14,9 @@ import swf.data.consts.SoundRate;
 import swf.data.consts.SoundSize;
 import swf.data.consts.SoundType;
 import swf.exporters.AnimateLibraryExporter;
+import swf.exporters.animate.document.AnimateDocumentFrame;
+import swf.exporters.animate.document.AnimateDocumentFrameObject;
+import swf.exporters.animate.document.AnimateDocumentSprite;
 import swf.tags.TagDefineBitsJPEG3;
 import swf.tags.TagDefineShape;
 import swf.tags.TagDefineSound;
@@ -102,10 +105,11 @@ class AnimateLibraryExporterTest extends Test
 			.add(FontBuilder.createText(2, 1, [1, 0]))
 			.link(2, "Static")
 			.parse());
-		Assert.same([1, 0], exporter.libraryData.symbols.get(2).records[0].glyphs);
+		var text:Dynamic = exporter.libraryData.symbols.get(2);
+		Assert.same([1, 0], text.records[0].glyphs);
 		Assert.same([true, true], describeGlyphs(exporter, 1));
 
-		var font = exporter.libraryData.symbols.get(1);
+		var font:Dynamic = exporter.libraryData.symbols.get(1);
 		Assert.equals("Test", font.name);
 		Assert.same([65, 66], font.codes);
 		Assert.isTrue(font.bold);
@@ -126,12 +130,13 @@ class AnimateLibraryExporterTest extends Test
 			.link(12, "Static2")
 			.link(13, "Static3")
 			.parse());
-		var font3 = exporter.libraryData.symbols.get(3);
+		var font3:Dynamic = exporter.libraryData.symbols.get(3);
 		var glyph:Array<Dynamic> = font3.glyphs[0];
 		Assert.isTrue(glyph.indexOf(-15360) > -1);
-		Assert.same(font3.glyphs, exporter.libraryData.symbols.get(1).glyphs);
+		var font1:Dynamic = exporter.libraryData.symbols.get(1);
+		Assert.same(font3.glyphs, font1.glyphs);
 
-		var font2 = exporter.libraryData.symbols.get(2);
+		var font2:Dynamic = exporter.libraryData.symbols.get(2);
 		Assert.same(font3.glyphs, font2.glyphs);
 		Assert.same([10240], font2.advances);
 		Assert.equals(15360, font2.ascent);
@@ -196,9 +201,12 @@ class AnimateLibraryExporterTest extends Test
 			.link(4, "Unnamed")
 			.link(5, "Missing")
 			.parse());
-		Assert.equals("Test", exporter.libraryData.symbols.get(2).fontName);
-		Assert.isNull(exporter.libraryData.symbols.get(4).fontName);
-		Assert.isNull(exporter.libraryData.symbols.get(5).fontName);
+		var named:Dynamic = exporter.libraryData.symbols.get(2),
+			unnamed:Dynamic = exporter.libraryData.symbols.get(4),
+			missing:Dynamic = exporter.libraryData.symbols.get(5);
+		Assert.equals("Test", named.fontName);
+		Assert.isNull(unnamed.fontName);
+		Assert.isNull(missing.fontName);
 	}
 
 	/** Every DefineBits image needs the tables that they share, an exported file has to have them inside **/
@@ -262,7 +270,7 @@ class AnimateLibraryExporterTest extends Test
 			.end();
 
 		var exporter = export(new SWFBuilder().parse());
-		var symbol = exporter.addShape(tag);
+		var symbol:Dynamic = exporter.addShape(tag);
 		var commands:Array<Dynamic> = symbol.commands;
 
 		// LINE_GRADIENT_STYLE, type, colors, alphas, ratios, matrix, spread, interpolation, focal point
@@ -355,20 +363,27 @@ class AnimateLibraryExporterTest extends Test
 	{
 		var exporter = export(new SWFBuilder().parse());
 		exporter.libraryData.symbols = new Map();
-		exporter.libraryData.symbols.set(1, {type: 5, id: 1, className: "Child", baseClassName: null, frames: []});
-		exporter.libraryData.symbols.set(2, {
-			type: 5,
-			id: 2,
-			className: "Clip",
-			baseClassName: clipBaseClassName,
-			frames: [{objects: [{name: "child", symbol: 1}]}]
-		});
+		var child = new AnimateDocumentSprite();
+		child.id = 1;
+		child.className = "Child";
+		exporter.libraryData.symbols.set(1, child);
+		var clip = new AnimateDocumentSprite();
+		clip.id = 2;
+		clip.className = "Clip";
+		clip.baseClassName = clipBaseClassName;
+		var frame = new AnimateDocumentFrame();
+		var placed = new AnimateDocumentFrameObject();
+		placed.name = "child";
+		placed.symbol = 1;
+		frame.objects = [placed];
+		clip.frames = [frame];
+		exporter.libraryData.symbols.set(2, clip);
 		return exporter;
 	}
 
 	private static function describeGlyphs(exporter:AnimateLibraryExporter, fontID:Int):Array<Bool>
 	{
-		var font = exporter.libraryData.symbols.get(fontID);
+		var font:Dynamic = exporter.libraryData.symbols.get(fontID);
 		return font == null ? null : [for (glyph in (font.glyphs : Array<Array<Dynamic>>)) glyph != null && glyph.length > 0];
 	}
 
