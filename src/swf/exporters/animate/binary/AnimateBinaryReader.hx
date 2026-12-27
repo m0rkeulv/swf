@@ -26,6 +26,7 @@ typedef AnimateBinaryDocument =
 	bundle, without a text parse or a `Dynamic` tree in between. A field the writer marked absent is
 	left alone, as the JSON path leaves a field `Json.parse` did not provide.
 **/
+@:access(swf.exporters.animate.AnimateShapeSymbol)
 class AnimateBinaryReader
 {
 	private var input:BytesInput;
@@ -62,8 +63,9 @@ class AnimateBinaryReader
 		input.readInt32(); // the body length, for a reader that skips symbols
 		var id = nint();
 		// the exporter names every symbol that has a linkage, but the JSON loader reads the name for
-		// bitmaps, buttons and sprites only (__parseBitmap, __parseButton, __parseSprite), so a font,
-		// shape or text exported for ActionScript is not registered by class name there, nor here
+		// bitmaps, buttons, sounds and sprites only (__parseBitmap, __parseButton, __parseSound,
+		// __parseSprite), so a font, shape or text exported for ActionScript is not registered by class
+		// name there, nor here
 		var className = str();
 		var symbol:AnimateSymbol = switch (type)
 		{
@@ -87,10 +89,24 @@ class AnimateBinaryReader
 				dynamicText();
 			case FONT:
 				font();
+			case MORPH_SHAPE:
+				var morph = new AnimateMorphShapeSymbol();
+				morph.ratios = ints();
+				morph.shapes = [];
+				for (i in 0...morph.ratios.length)
+				{
+					var shape = compactShape();
+					if (id != null) shape.id = id;
+					morph.shapes.push(shape);
+				}
+				morph;
 			case SHAPE:
-				var shape = new AnimateShapeSymbol();
-				shape.commands = commands();
-				shape;
+				compactShape();
+			case SOUND:
+				var sound = new AnimateSoundSymbol();
+				sound.className = className;
+				sound.path = str();
+				sound;
 			case SPRITE:
 				var sprite = new AnimateSpriteSymbol();
 				sprite.className = className;
@@ -162,6 +178,7 @@ class AnimateBinaryReader
 		object.blendMode = str();
 		var cacheAsBitmap = nbool();
 		if (cacheAsBitmap != null) object.cacheAsBitmap = cacheAsBitmap;
+		object.ratio = nint();
 		var metaData = str();
 		if (metaData != null) object.metaData = Json.parse(metaData);
 		return object;
@@ -263,6 +280,100 @@ class AnimateBinaryReader
 		return symbol;
 	}
 
+	/**
+		A shape with its commands in the compact form `AnimateShapeSymbol.__setCompactCommands` gives a
+		shape of the JSON bundle: numbers only, coordinates in twips, NaN for null, drawn when the shape is
+		first shown.
+	**/
+	private function compactShape():AnimateShapeSymbol
+	{
+		var shape = new AnimateShapeSymbol();
+		var data:Array<Float> = [];
+		var count = input.readInt32();
+		for (i in 0...count)
+		{
+			var op:AnimateShapeCommandType = input.readByte();
+			data.push(cast op);
+			switch (op)
+			{
+				case BEGIN_BITMAP_FILL:
+					var bitmap = input.readInt32();
+					#if (lime && !flash && swf_hardware_bitmap_cache)
+					if (shape.compactBitmapFillIDs == null) shape.compactBitmapFillIDs = [];
+					shape.compactBitmapFillIDs.push(bitmap);
+					#end
+					data.push(bitmap);
+					compactMatrix(data);
+					data.push(nbool() == true ? 1 : 0);
+					data.push(nbool() == true ? 1 : 0);
+				case BEGIN_FILL:
+					data.push(input.readInt32());
+					data.push(input.readDouble());
+				case BEGIN_GRADIENT_FILL, LINE_GRADIENT_STYLE:
+					compactNumber(data);
+					compactList(data, ints());
+					compactList(data, floats());
+					compactList(data, ints());
+					compactMatrix(data);
+					compactNumber(data);
+					compactNumber(data);
+					var focalPointRatio:Null<Float> = value();
+					data.push(focalPointRatio != null ? focalPointRatio : 0);
+				case CLEAR_LINE_STYLE, END_FILL:
+				case CURVE_TO:
+					for (k in 0...4)
+						data.push(input.readInt32());
+				case LINE_STYLE:
+					for (k in 0...8)
+						compactNumber(data);
+				case LINE_TO, MOVE_TO:
+					data.push(input.readInt32());
+					data.push(input.readInt32());
+				default:
+					throw 'AnimateBinaryReader: unknown shape command $op';
+			}
+		}
+		shape.compactCommands = data;
+		return shape;
+	}
+
+	private function compactList(data:Array<Float>, values:Array<Dynamic>):Void
+	{
+		if (values == null)
+		{
+			data.push(-1);
+			return;
+		}
+		data.push(values.length);
+		for (v in values)
+			data.push(v);
+	}
+
+	private function compactMatrix(data:Array<Float>):Void
+	{
+		if (input.readByte() == 0)
+		{
+			data.push(0);
+			return;
+		}
+		data.push(1);
+		for (k in 0...4)
+			data.push(input.readDouble());
+		data.push(input.readInt32());
+		data.push(input.readInt32());
+	}
+
+	/** An operand that can be null, a number or a bool. **/
+	private function compactNumber(data:Array<Float>):Void
+	{
+		var v:Dynamic = value();
+		if (v == null) data.push(Math.NaN);
+		else if (v == true) data.push(1);
+		else if (v == false) data.push(0);
+		else data.push(v);
+	}
+
+	/** The commands of a glyph, which static and dynamic text draw one by one. **/
 	private function commands():Array<AnimateShapeCommand>
 	{
 		var count = input.readInt32();
@@ -280,7 +391,7 @@ class AnimateBinaryReader
 				case BEGIN_FILL:
 					var color = input.readInt32();
 					commands.push(BeginFill(color, input.readDouble()));
-				case BEGIN_GRADIENT_FILL:
+				case BEGIN_GRADIENT_FILL, LINE_GRADIENT_STYLE:
 					var fillType = value();
 					var colors = ints();
 					var alphas = floats();
@@ -288,7 +399,9 @@ class AnimateBinaryReader
 					var m = matrix();
 					var spreadMethod = value();
 					var interpolationMethod = value();
-					commands.push(BeginGradientFill(fillType, colors, alphas, ratios, m, spreadMethod, interpolationMethod, value()));
+					var focalPointRatio = value();
+					commands.push(op == BEGIN_GRADIENT_FILL ? BeginGradientFill(fillType, colors, alphas, ratios, m, spreadMethod, interpolationMethod,
+						focalPointRatio) : LineGradientStyle(fillType, colors, alphas, ratios, m, spreadMethod, interpolationMethod, focalPointRatio));
 				case CLEAR_LINE_STYLE:
 					commands.push(LineStyle(null, null, null, null, null, null, null, null));
 				case CURVE_TO:

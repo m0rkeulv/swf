@@ -469,6 +469,10 @@ import openfl.filters.GlowFilter;
 				__addSymbol(document.symbols[i], i == document.rootIndex);
 			}
 
+			#if (lime && !flash && swf_hardware_bitmap_cache)
+			__markShapeBitmapsReadable();
+			#end
+
 			__finishLoad(promise);
 		}
 

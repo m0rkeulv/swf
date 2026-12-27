@@ -32,7 +32,8 @@ import swf.exporters.animate.json.AnimateJsonWriter;
 class AnimateBinaryWriter
 {
 	public static inline var MAGIC = "ANMB";
-	public static inline var VERSION = 1;
+	/** 2: morph shapes with the `ratio` of a frame object, sounds, line gradients. **/
+	public static inline var VERSION = 2;
 
 	public static inline var TAG_NULL = 0;
 	public static inline var TAG_FALSE = 1;
@@ -134,9 +135,17 @@ class AnimateBinaryWriter
 						if (glyph != null) commands(glyph);
 					}
 				}
+			case MORPH_SHAPE:
+				var morph:AnimateDocumentMorphShape = cast symbol;
+				ints(morph.ratios);
+				for (shape in morph.shapes) // one per ratio
+					commands(shape);
 			case SHAPE:
 				var shape:AnimateDocumentShape = cast symbol;
 				commands(shape.commands);
+			case SOUND:
+				var sound:AnimateDocumentSound = cast symbol;
+				str(sound.path);
 			case SPRITE:
 				spriteBody(cast symbol);
 			case STATIC_TEXT:
@@ -203,6 +212,7 @@ class AnimateBinaryWriter
 		nbool(object.visible);
 		str(object.blendMode);
 		nbool(object.cacheAsBitmap);
+		nint(object.ratio);
 		str(object.metaData != null ? AnimateJsonWriter.value(object.metaData) : null);
 	}
 
@@ -230,7 +240,7 @@ class AnimateBinaryWriter
 					out.writeInt32(Std.int(tokens[i + 1]));
 					out.writeDouble(tokens[i + 2] * 1.0);
 					i += 3;
-				case BEGIN_GRADIENT_FILL: // type, colors, alphas, ratios, matrix, spread, interpolation, focal point
+				case BEGIN_GRADIENT_FILL, LINE_GRADIENT_STYLE: // type, colors, alphas, ratios, matrix, spread, interpolation, focal point
 					value(tokens[i + 1]);
 					ints(tokens[i + 2]);
 					floats(tokens[i + 3]);
