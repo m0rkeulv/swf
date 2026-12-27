@@ -367,11 +367,11 @@ class AnimateBinaryWriter
 		{
 			out.writeByte(TAG_NULL);
 		}
-		else if (Std.isOfType(v, Bool))
+		else if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (v, Bool))
 		{
 			out.writeByte(v ? TAG_TRUE : TAG_FALSE);
 		}
-		else if (Std.isOfType(v, Float))
+		else if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (v, Float))
 		{
 			// a whole number is an Int, as it is after Json.parse of the JSON bundle (neko also says a
 			// whole Float is an Int, so the number itself decides, not its runtime type)
@@ -387,12 +387,12 @@ class AnimateBinaryWriter
 				out.writeDouble(f);
 			}
 		}
-		else if (Std.isOfType(v, String))
+		else if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (v, String))
 		{
 			out.writeByte(TAG_STRING);
 			str(v);
 		}
-		else if (Std.isOfType(v, Array))
+		else if (#if (haxe_ver >= 4.2) Std.isOfType #else Std.is #end (v, Array))
 		{
 			var list:Array<Dynamic> = v;
 			out.writeByte(TAG_ARRAY);
