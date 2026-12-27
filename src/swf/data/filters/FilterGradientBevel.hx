@@ -28,7 +28,8 @@ class FilterGradientBevel extends FilterGradientGlow implements IFilter
 			gradientBevelRatios.push(gradientRatios[i]);
 		}
 		var filterType = getBitmapFilterType();
-		return new GradientBevelFilter(distance, angle * 180 / Math.PI, gradientBevelColors, gradientBevelAlphas, gradientBevelRatios, blurX, blurY, strength, passes, filterType, knockout);
+		return new GradientBevelFilter(distance, angle * 180 / Math.PI, gradientBevelColors, gradientBevelAlphas, gradientBevelRatios, blurX, blurY, strength,
+			passes, filterType, knockout);
 		#end
 	}
 

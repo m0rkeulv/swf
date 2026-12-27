@@ -7,6 +7,7 @@ class AnimateDocumentTextRecord
 	public var fontHeight:Int;
 	public var fontID:Null<Int>;
 	public var glyphs:Array<Int>;
+
 	/** [x, y] in twips, when the record sets either. **/
 	public var offset:Array<Int>;
 

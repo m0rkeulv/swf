@@ -522,7 +522,9 @@ import openfl.filters.GlowFilter;
 
 			var loader = new URLLoader();
 			if (binary) loader.dataFormat = BINARY;
-			loader.addEventListener(Event.COMPLETE, function(_) if (binary) onCompleteBinary(cast loader.data) else onComplete(loader.data));
+			loader.addEventListener(Event.COMPLETE, function(_) if (binary) onCompleteBinary(cast loader.data)
+			else
+				onComplete(loader.data));
 			loader.addEventListener(IOErrorEvent.IO_ERROR, function(e) promise.error(e));
 			loader.load(new URLRequest(path));
 		}

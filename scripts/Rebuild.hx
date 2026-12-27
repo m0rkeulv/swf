@@ -21,8 +21,31 @@ class Rebuild
 	// the macros lime undefines for its hlc target (HashlinkHelper): Windows headers define them, and
 	// Haxe fields of the same names become C struct members
 	private static var UNDEFINED_MACROS = [
-		"BIG_ENDIAN", "LITTLE_ENDIAN", "TRUE", "FALSE", "BOOLEAN", "ERROR", "NO_ERROR", "DELETE", "OPTIONS", "IN", "OUT", "ALTERNATE", "OPTIONAL",
-		"DOUBLE_CLICK", "DIFFERENCE", "POINT", "RECT", "OVERFLOW", "UNDERFLOW", "DOMAIN", "TRANSPARENT", "CONST", "CopyFile", "COLOR_HIGHLIGHT", "__valid",
+		"BIG_ENDIAN",
+		"LITTLE_ENDIAN",
+		"TRUE",
+		"FALSE",
+		"BOOLEAN",
+		"ERROR",
+		"NO_ERROR",
+		"DELETE",
+		"OPTIONS",
+		"IN",
+		"OUT",
+		"ALTERNATE",
+		"OPTIONAL",
+		"DOUBLE_CLICK",
+		"DIFFERENCE",
+		"POINT",
+		"RECT",
+		"OVERFLOW",
+		"UNDERFLOW",
+		"DOMAIN",
+		"TRANSPARENT",
+		"CONST",
+		"CopyFile",
+		"COLOR_HIGHLIGHT",
+		"__valid",
 		"WAIT_FAILED"
 	];
 
@@ -90,7 +113,23 @@ class Rebuild
 		{
 			// the executable finds libhl and the hdlls next to itself, as lime's hlc applications do
 			var rpath = System.hostPlatform == MAC ? "-Wl,-rpath,@executable_path" : "-Wl,-rpath,$ORIGIN";
-			var args = ["-O3", "-std=c11", "-o", executable, rpath, "-I", includeDirectory, "-I", objDirectory, source, "-L", runtimeDirectory, "-L", ndllDirectory, "-lhl"];
+			var args = [
+				"-O3",
+				"-std=c11",
+				"-o",
+				executable,
+				rpath,
+				"-I",
+				includeDirectory,
+				"-I",
+				objDirectory,
+				source,
+				"-L",
+				runtimeDirectory,
+				"-L",
+				ndllDirectory,
+				"-lhl"
+			];
 			for (library in ["fmt.hdll", "lime.hdll"])
 				args.push(System.hostPlatform == MAC ? Path.combine(library == "lime.hdll" ? ndllDirectory : runtimeDirectory, library) : "-l:" + library);
 			args.push("-lm");
@@ -121,7 +160,13 @@ class Rebuild
 		var vswhere = Sys.getEnv("ProgramFiles(x86)") + "\\Microsoft Visual Studio\\Installer\\vswhere.exe";
 		if (!FileSystem.exists(vswhere)) Log.error("Visual Studio with the C++ tools is needed to build the HL/C tool (vswhere.exe not found)");
 		var visualStudio = StringTools.trim(System.runProcess("", vswhere, [
-			"-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"
+			"-latest",
+			"-products",
+			"*",
+			"-requires",
+			"Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+			"-property",
+			"installationPath"
 		]));
 		if (visualStudio == "") Log.error("Visual Studio with the C++ tools is needed to build the HL/C tool (none found by vswhere)");
 		var vcvarsall = visualStudio + "\\VC\\Auxiliary\\Build\\vcvarsall.bat";
@@ -129,7 +174,18 @@ class Rebuild
 		// vcvarsall sets up the environment cl needs; both run in one cmd so it carries over
 		var escape = function(arg:String):String return ~/([&|\(\)<>\^ ])/g.replace(arg, "^$1");
 		var vcvarsallCommand = [vcvarsall, "x64"].map(escape);
-		var clCommand = ["cl.exe", "/nologo", "/Ox", "/MD", "/Fe:" + executable, "/I", includeDirectory, "/I", objDirectory, source].concat(libraries);
+		var clCommand = [
+			"cl.exe",
+			"/nologo",
+			"/Ox",
+			"/MD",
+			"/Fe:" + executable,
+			"/I",
+			includeDirectory,
+			"/I",
+			objDirectory,
+			source
+		].concat(libraries);
 		clCommand = clCommand.concat(["/link", "/subsystem:console"]).map(escape);
 		System.runCommand(objDirectory, "cmd.exe", ["/s", "/c", vcvarsallCommand.join(" ") + " && " + clCommand.join(" ")]);
 	}

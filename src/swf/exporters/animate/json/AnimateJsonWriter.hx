@@ -13,6 +13,7 @@ import swf.exporters.animate.document.*;
 class AnimateJsonWriter
 {
 	private var buffer:StringBuf;
+
 	/** Whether the next field is the first of its object, which no comma precedes. **/
 	private var first:Bool;
 
@@ -54,16 +55,26 @@ class AnimateJsonWriter
 		begin();
 		switch (symbol.type)
 		{
-			case BITMAP: bitmap(cast symbol);
-			case BUTTON: button(cast symbol);
-			case DYNAMIC_TEXT: dynamicText(cast symbol);
-			case FONT: font(cast symbol);
-			case MORPH_SHAPE: morphShape(cast symbol);
-			case SHAPE: shape(cast symbol);
-			case SOUND: sound(cast symbol);
-			case SPRITE: sprite(cast symbol);
-			case STATIC_TEXT: staticText(cast symbol);
-			default: throw "AnimateJsonWriter: unknown symbol type " + symbol.type;
+			case BITMAP:
+				bitmap(cast symbol);
+			case BUTTON:
+				button(cast symbol);
+			case DYNAMIC_TEXT:
+				dynamicText(cast symbol);
+			case FONT:
+				font(cast symbol);
+			case MORPH_SHAPE:
+				morphShape(cast symbol);
+			case SHAPE:
+				shape(cast symbol);
+			case SOUND:
+				sound(cast symbol);
+			case SPRITE:
+				sprite(cast symbol);
+			case STATIC_TEXT:
+				staticText(cast symbol);
+			default:
+				throw "AnimateJsonWriter: unknown symbol type " + symbol.type;
 		}
 		end();
 	}
@@ -267,7 +278,8 @@ class AnimateJsonWriter
 	private function key(name:String):Void
 	{
 		if (first) first = false;
-		else buffer.addChar(",".code);
+		else
+			buffer.addChar(",".code);
 		buffer.addChar('"'.code);
 		buffer.add(name);
 		buffer.add('":');
@@ -296,7 +308,8 @@ class AnimateJsonWriter
 		if (v == null) return;
 		key(name);
 		if (Math.isFinite(v)) buffer.add(v);
-		else buffer.add("null");
+		else
+			buffer.add("null");
 	}
 
 	private function bool(name:String, v:Null<Bool>):Void
@@ -340,9 +353,14 @@ class AnimateJsonWriter
 	{
 		switch (Type.typeof(v))
 		{
-			case TInt: buffer.add(v);
-			case TFloat: if (Math.isFinite(v)) buffer.add(v) else buffer.add("null");
-			default: buffer.add("null");
+			case TInt:
+				buffer.add(v);
+			case TFloat:
+				if (Math.isFinite(v)) buffer.add(v)
+				else
+					buffer.add("null");
+			default:
+				buffer.add("null");
 		}
 	}
 
@@ -358,7 +376,9 @@ class AnimateJsonWriter
 			case TFloat:
 				// not a ternary: with v Dynamic the expression would be typed String, which HashLink
 				// cannot cast a float to
-				if (Math.isFinite(v)) buffer.add(v) else buffer.add("null");
+				if (Math.isFinite(v)) buffer.add(v)
+				else
+					buffer.add("null");
 			case TBool:
 				buffer.add((v : Bool) ? "true" : "false");
 			case TClass(String):
@@ -376,7 +396,10 @@ class AnimateJsonWriter
 				// a class instance (the manifest) by its data fields, as Json.stringify prints it
 				var fields = switch (Type.typeof(v))
 				{
-					case TClass(c): [for (field in Type.getInstanceFields(c)) if (!Reflect.isFunction(Reflect.field(v, field))) field];
+					case TClass(c): [
+							for (field in Type.getInstanceFields(c))
+								if (!Reflect.isFunction(Reflect.field(v, field))) field
+						];
 					default: Reflect.fields(v);
 				}
 				fields.sort(function(a, b) return a < b ? -1 : (a > b ? 1 : 0));

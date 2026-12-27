@@ -17,8 +17,10 @@ class AnimateDocumentDynamicText extends AnimateDocumentSymbol
 	public var leftMargin:Null<Int>;
 	public var multiline:Bool;
 	public var password:Bool;
+
 	/** [x, y, width, height] in twips. **/
 	public var rect:Array<Int>;
+
 	public var rightMargin:Null<Int>;
 	public var selectable:Bool;
 	public var text:String;

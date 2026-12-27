@@ -32,6 +32,7 @@ import swf.exporters.animate.json.AnimateJsonWriter;
 class AnimateBinaryWriter
 {
 	public static inline var MAGIC = "ANMB";
+
 	/** 2: morph shapes with the `ratio` of a frame object, sounds, line gradients. **/
 	public static inline var VERSION = 2;
 

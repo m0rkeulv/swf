@@ -46,7 +46,12 @@ class AnimateBinaryReader
 		var symbols = [];
 		for (i in 0...count)
 			symbols.push(reader.symbol());
-		return {frameRate: frameRate, uuid: uuid, rootIndex: rootIndex, symbols: symbols};
+		return {
+			frameRate: frameRate,
+			uuid: uuid,
+			rootIndex: rootIndex,
+			symbols: symbols
+		};
 	}
 
 	private function new(bytes:Bytes)
@@ -370,7 +375,8 @@ class AnimateBinaryReader
 		if (v == null) data.push(Math.NaN);
 		else if (v == true) data.push(1);
 		else if (v == false) data.push(0);
-		else data.push(v);
+		else
+			data.push(v);
 	}
 
 	/** The commands of a glyph, which static and dynamic text draw one by one. **/

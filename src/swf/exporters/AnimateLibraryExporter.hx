@@ -876,7 +876,10 @@ class AnimateLibraryExporter
 		var lastModified = new Map<Int, Int>();
 		var zeroCharacter = -1;
 
-		var frame:AnimateDocumentFrame, frameObject:AnimateDocumentFrameObject, frameData:Frame, placeTag:TagPlaceObject;
+		var frame:AnimateDocumentFrame,
+			frameObject:AnimateDocumentFrameObject,
+			frameData:Frame,
+			placeTag:TagPlaceObject;
 
 		for (frameData in tag.frames)
 		{

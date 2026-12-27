@@ -6,6 +6,7 @@ class AnimateDocumentFont extends AnimateDocumentSymbol
 {
 	/** By glyph index, filled as static text uses the glyphs, so both keep gaps. **/
 	public var advances:Array<Null<Int>>;
+
 	public var glyphs:Array<Array<Dynamic>>;
 	public var ascent:Int;
 	public var bold:Bool;
