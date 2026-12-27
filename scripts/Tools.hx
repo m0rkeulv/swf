@@ -1116,7 +1116,8 @@ class Tools
 					cacheDirectory = targetDirectory + "/obj/libraries";
 					cacheFile = cacheDirectory + "/" + library.name + (binary ? ".animate-binary.zip" : ".zip");
 
-					var classesCacheFile = cacheDirectory + "/" + library.name + ".classes.json";
+					// the generated classes name the UUID of their bundle, so each bundle has its own
+					var classesCacheFile = cacheDirectory + "/" + library.name + (binary ? ".animate-binary" : "") + ".classes.json";
 					var includedClasses:Array<String> = null;
 
 					cacheAvailable = isCacheCurrent(cacheFile, library.sourcePath);
