@@ -79,7 +79,7 @@ class AnimateBinaryTest extends Test
 
 	/**
 		The exporter names every symbol that has a linkage, but the loader reads the name of bitmaps,
-		buttons and sprites only, so a font, shape or text exported for ActionScript is not registered by
+		buttons, sounds and sprites only, so a font, shape or text exported for ActionScript is not registered by
 		its class name; both readers must agree, or the two bundles would register different classes.
 	**/
 	public function testClassNameOnlyWhereJsonReadsIt():Void
@@ -100,8 +100,15 @@ class AnimateBinaryTest extends Test
 		}
 		kept.sort(Reflect.compare);
 		dropped.sort(Reflect.compare);
-		Assert.same(["Root", "assets.Bitmap", "assets.Plain", "clips.Clip", "ui.Button"], kept);
-		Assert.same(["fonts.Font", "shapes.Rect", "ui.Label", "ui.Text"], dropped);
+		Assert.same([
+			"Root",
+			"assets.Bitmap",
+			"assets.Plain",
+			"clips.Clip",
+			"sounds.Click",
+			"ui.Button"
+		], kept);
+		Assert.same(["fonts.Font", "shapes.Morph", "shapes.Rect", "ui.Label", "ui.Text"], dropped);
 	}
 
 	/** What `AnimateLibrary.load()` makes of one symbol of a `data.json`. **/
@@ -114,7 +121,9 @@ class AnimateBinaryTest extends Test
 			case BUTTON: library.__parseButton(data);
 			case DYNAMIC_TEXT: library.__parseDynamicText(data);
 			case FONT: library.__parseFont(data);
+			case MORPH_SHAPE: library.__parseMorphShape(data);
 			case SHAPE: library.__parseShape(data);
+			case SOUND: library.__parseSound(data);
 			case SPRITE: library.__parseSprite(data);
 			case STATIC_TEXT: library.__parseStaticText(data);
 			default: null;
@@ -147,20 +156,105 @@ class AnimateBinaryTest extends Test
 		shape.id = 3;
 		shape.className = "shapes.Rect";
 		shape.commands = [
-			AnimateShapeCommandType.LINE_STYLE, 2.5, 0xFF0000, 1, true, 0, 1, 2, 3,
-			AnimateShapeCommandType.BEGIN_FILL, 0x00FF00, 0.5,
-			AnimateShapeCommandType.MOVE_TO, 0, 0,
-			AnimateShapeCommandType.LINE_TO, 2000, 0,
-			AnimateShapeCommandType.CURVE_TO, 2000, 1000, 1000, 2000,
+			AnimateShapeCommandType.LINE_STYLE,
+			2.5,
+			0xFF0000,
+			1,
+			true,
+			0,
+			1,
+			2,
+			3,
+			AnimateShapeCommandType.BEGIN_FILL,
+			0x00FF00,
+			0.5,
+			AnimateShapeCommandType.MOVE_TO,
+			0,
+			0,
+			AnimateShapeCommandType.LINE_TO,
+			2000,
+			0,
+			AnimateShapeCommandType.CURVE_TO,
+			2000,
+			1000,
+			1000,
+			2000,
 			AnimateShapeCommandType.END_FILL,
-			AnimateShapeCommandType.BEGIN_GRADIENT_FILL, 1, [0xFF0000, 0x0000FF], [1, 0.25], [0, 255], [1, 0, 0, 1, 200, 400], 0, 1, 0.75,
-			AnimateShapeCommandType.LINE_TO, -400, 60,
-			AnimateShapeCommandType.BEGIN_BITMAP_FILL, 1, [2, 0, 0, 2, 0, 0], true, false,
+			AnimateShapeCommandType.BEGIN_GRADIENT_FILL,
+			1,
+			[0xFF0000, 0x0000FF],
+			[1, 0.25],
+			[0, 255],
+			[1, 0, 0, 1, 200, 400],
+			0,
+			1,
+			0.75,
+			AnimateShapeCommandType.LINE_TO,
+			-400,
+			60,
+			AnimateShapeCommandType.BEGIN_BITMAP_FILL,
+			1,
+			[2, 0, 0, 2, 0, 0],
+			true,
+			false,
 			AnimateShapeCommandType.CLEAR_LINE_STYLE,
-			AnimateShapeCommandType.LINE_STYLE, 1, 0, 1, false, 2, 0, 1, 10,
+			AnimateShapeCommandType.LINE_STYLE,
+			1,
+			0,
+			1,
+			false,
+			2,
+			0,
+			1,
+			10,
+			AnimateShapeCommandType.LINE_STYLE,
+			1,
+			0,
+			1,
+			null,
+			null,
+			null,
+			null,
+			null,
+			AnimateShapeCommandType.LINE_GRADIENT_STYLE,
+			0,
+			[0xFF0000, 0x0000FF],
+			[1, 0.25],
+			[0, 255],
+			[1, 0, 0, 1, 200, 400],
+			0,
+			1,
+			0,
 			AnimateShapeCommandType.END_FILL
 		];
 		document.symbols.set(3, shape);
+
+		var morph = new AnimateDocumentMorphShape();
+		morph.id = 9;
+		morph.className = "shapes.Morph";
+		for (ratio in [0, 32768, 65535])
+		{
+			morph.ratios.push(ratio);
+			morph.shapes.push([
+				AnimateShapeCommandType.BEGIN_FILL,
+				0x00FF00,
+				1,
+				AnimateShapeCommandType.MOVE_TO,
+				0,
+				0,
+				AnimateShapeCommandType.LINE_TO,
+				1000 + ratio,
+				0,
+				AnimateShapeCommandType.END_FILL
+			]);
+		}
+		document.symbols.set(9, morph);
+
+		var sound = new AnimateDocumentSound();
+		sound.id = 10;
+		sound.className = "sounds.Click";
+		sound.path = "sounds/10.mp3";
+		document.symbols.set(10, sound);
 
 		var font = new AnimateDocumentFont();
 		font.id = 4;
@@ -175,12 +269,36 @@ class AnimateBinaryTest extends Test
 		font.advances[0] = 600;
 		font.advances[2] = 550; // a gap at 1, as glyph 1 is never used
 		font.glyphs[0] = [
-			AnimateShapeCommandType.BEGIN_FILL, 0, 1,
-			AnimateShapeCommandType.MOVE_TO, 0, 0,
-			AnimateShapeCommandType.LINE_TO, 100, 0,
+			AnimateShapeCommandType.BEGIN_FILL,
+			0,
+			1,
+			AnimateShapeCommandType.MOVE_TO,
+			0,
+			0,
+			AnimateShapeCommandType.LINE_TO,
+			100,
+			0,
 			AnimateShapeCommandType.END_FILL
 		];
-		font.glyphs[2] = [AnimateShapeCommandType.MOVE_TO, 0, 0, AnimateShapeCommandType.CURVE_TO, 50, 50, 100, 0];
+		font.glyphs[2] = [
+			AnimateShapeCommandType.LINE_GRADIENT_STYLE,
+			1,
+			[0, 0xFFFFFF],
+			[1, 1],
+			[0, 255],
+			[1, 0, 0, 1, 0, 0],
+			0,
+			0,
+			0.5,
+			AnimateShapeCommandType.MOVE_TO,
+			0,
+			0,
+			AnimateShapeCommandType.CURVE_TO,
+			50,
+			50,
+			100,
+			0
+		];
 		document.symbols.set(4, font);
 
 		var text = new AnimateDocumentDynamicText();
@@ -241,15 +359,39 @@ class AnimateBinaryTest extends Test
 		place.colorTransform = [20, 20, 20, 10, 0, 0, 0, -100];
 		place.filters = [
 			[AnimateFilterType.BLUR, 4, 4, 1],
-			[AnimateFilterType.COLOR_MATRIX, [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0.5, 0]],
+			[
+				AnimateFilterType.COLOR_MATRIX,
+				[1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0.5, 0]
+			],
 			[AnimateFilterType.DROP_SHADOW, 4, 45, 0, 0.5, 4, 4, 1, 1, false, false, false],
 			[AnimateFilterType.GLOW, 0xFF0000, 0.8, 6, 6, 2, 2, true, false],
 			[
-				AnimateFilterType.GRADIENT_GLOW, 4, 45, [0xFFFFFF, 0xFF0000], [0, 1], [0, 255], 8, 8, 1.5, 1, (BitmapFilterType.OUTER : String), false
+				AnimateFilterType.GRADIENT_GLOW,
+				4,
+				45,
+				[0xFFFFFF, 0xFF0000],
+				[0, 1],
+				[0, 255],
+				8,
+				8,
+				1.5,
+				1,
+				(BitmapFilterType.OUTER : String),
+				false
 			],
 			[
-				AnimateFilterType.GRADIENT_BEVEL, 2, 135, [0xFFFFFF, 0x000000, 0x000000], [1, 0, 0.75], [0, 128, 255], 3, 3, 1, 2,
-				(BitmapFilterType.INNER : String), true
+				AnimateFilterType.GRADIENT_BEVEL,
+				2,
+				135,
+				[0xFFFFFF, 0x000000, 0x000000],
+				[1, 0, 0.75],
+				[0, 128, 255],
+				3,
+				3,
+				1,
+				2,
+				(BitmapFilterType.INNER : String),
+				true
 			]
 		];
 		place.depth = 1;
@@ -257,6 +399,7 @@ class AnimateBinaryTest extends Test
 		place.visible = true;
 		place.blendMode = "multiply";
 		place.cacheAsBitmap = true;
+		place.ratio = 32768;
 		place.metaData = {name: "rect", tags: ["a", "b"], nested: {depth: 1, on: true}};
 		var placeBitmap = new AnimateDocumentFrameObject();
 		placeBitmap.type = CREATE;
@@ -332,8 +475,13 @@ class AnimateBinaryTest extends Test
 **/
 class SymbolCompare
 {
-	// runtime state the library fills in later, not part of the data
-	static var IGNORED = ["library", "rendered"];
+	// runtime state the library fills in later, not part of the data; with compact timelines the JSON
+	// loader keeps the frames in buffers and leaves `frames` empty, the binary reader keeps the frames
+	static var IGNORED = [
+		"library",
+		"rendered"
+		#if swf_compact_animate_timelines, "frames", "compactTimeline" #end
+	];
 	static inline var RELATIVE_EPSILON = 1e-12;
 
 	public static function difference(a:Dynamic, b:Dynamic, path:String):String
@@ -349,9 +497,8 @@ class SymbolCompare
 		}
 		return switch (Type.typeof(a))
 		{
-			case TInt, TFloat:
-				var x:Float = a, y:Float = b;
-				Math.abs(x - y) <= RELATIVE_EPSILON * Math.max(1, Math.abs(x)) ? null : '$path: $a vs $b';
+			case TInt, TFloat: var x:Float = a, y:Float = b; // a null operand of a compact shape command is NaN
+				(Math.isNaN(x) && Math.isNaN(y)) || Math.abs(x - y) <= RELATIVE_EPSILON * Math.max(1, Math.abs(x)) ? null : '$path: $a vs $b';
 			case TBool:
 				(a : Bool) == (b : Bool) ? null : '$path: $a vs $b';
 			case TClass(String):

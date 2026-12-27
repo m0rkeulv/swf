@@ -47,7 +47,8 @@ class FilterGradientGlow extends Filter implements IFilter
 			gradientGlowRatios.push(gradientRatios[i]);
 		}
 		var filterType = getBitmapFilterType();
-		return new GradientGlowFilter(distance, angle * 180 / Math.PI, gradientGlowColors, gradientGlowAlphas, gradientGlowRatios, blurX, blurY, strength, passes, filterType, knockout);
+		return new GradientGlowFilter(distance, angle * 180 / Math.PI, gradientGlowColors, gradientGlowAlphas, gradientGlowRatios, blurX, blurY, strength,
+			passes, filterType, knockout);
 		#end
 	}
 
@@ -154,7 +155,7 @@ class FilterGradientGlow extends Filter implements IFilter
 		return filter;
 	}
 
-	private  function getBitmapFilterType()
+	private function getBitmapFilterType()
 	{
 		return onTop ? BitmapFilterType.FULL : (inner ? BitmapFilterType.INNER : BitmapFilterType.OUTER);
 	}

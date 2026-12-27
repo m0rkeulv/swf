@@ -6,10 +6,13 @@ import swf.exporters.animate.AnimateSymbolType;
 class AnimateDocumentSymbol
 {
 	public var type(default, null):AnimateSymbolType;
+
 	/** The character id; null for the root sprite, the main timeline, which is not a character. **/
 	public var id:Null<Int>;
+
 	/** The linkage name of a symbol exported for ActionScript, and the ActionScript base class of it. **/
 	public var className:String;
+
 	public var baseClassName:String;
 
 	private function new(type:AnimateSymbolType)
