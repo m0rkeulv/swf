@@ -1,6 +1,13 @@
 name: CI
 on: [push, pull_request]
 
+env:
+  # The OpenFL fork with GradientGlowFilter and GradientBevelFilter, which the
+  # official OpenFL does not have. The ref is to be the fork's main branch once
+  # the update to OpenFL 9.6.0 is merged there
+  OPENFL_REPOSITORY: https://github.com/MinaEditor/openfl
+  OPENFL_REF: update/9.6.0-formatted
+
 jobs:
 
   package-haxelib:
@@ -18,7 +25,7 @@ jobs:
 
       - name: Install Haxe dependencies
         run: |
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install lime --quiet
           haxelib install hxp --quiet
           haxelib install format --quiet
@@ -63,7 +70,7 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install layout --quiet
           haxelib run openfl setup -alias -y
           haxelib git openfl-samples https://github.com/openfl/openfl-samples --quiet
@@ -96,6 +103,7 @@ jobs:
           lime build SimpleSWFLayout hl -release -verbose -nocolor
 
   unit-test-neko:
+    needs: package-haxelib
     strategy:
       matrix:
         haxe-version: [3.4.7, 4.0.5, 4.1.5, 4.2.5, 4.3.7]
@@ -118,9 +126,18 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install utest --quiet
           haxelib dev swf ${{ github.workspace }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: swf-haxelib
+          path: swf-haxelib
+
+      - name: Add swf run.n
+        run: |
+          cp swf-haxelib/run.n .
 
       - name: Run tests on Neko
         working-directory: tests
@@ -128,6 +145,7 @@ jobs:
           haxelib run openfl test neko
 
   unit-test-neko-defines:
+    needs: package-haxelib
     strategy:
       matrix:
         define: [swf_compact_animate_timelines, swf_hardware_bitmap_cache, "swf_compact_animate_timelines -Dswf_hardware_bitmap_cache"]
@@ -150,9 +168,18 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install utest --quiet
           haxelib dev swf ${{ github.workspace }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: swf-haxelib
+          path: swf-haxelib
+
+      - name: Add swf run.n
+        run: |
+          cp swf-haxelib/run.n .
 
       - name: Run tests on Neko with ${{ matrix.define }}
         working-directory: tests
@@ -179,7 +206,7 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install hxp --quiet
           haxelib install utest --quiet
           haxelib dev swf ${{ github.workspace }}
@@ -205,6 +232,7 @@ jobs:
           neko bin/tools.n
 
   unit-test-html5:
+    needs: package-haxelib
     strategy:
       matrix:
         flags: ["", "-Dswf_compact_animate_timelines -Dswf_hardware_bitmap_cache"]
@@ -224,9 +252,18 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install utest --quiet
           haxelib dev swf ${{ github.workspace }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: swf-haxelib
+          path: swf-haxelib
+
+      - name: Add swf run.n
+        run: |
+          cp swf-haxelib/run.n .
 
       - name: Build tests for HTML5
         working-directory: tests
@@ -249,6 +286,7 @@ jobs:
           grep -q "TEST OK" report.html
 
   unit-test-hashlink:
+    needs: package-haxelib
     strategy:
       matrix:
         # HashLink is not supported by Haxe 3
@@ -277,9 +315,18 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install utest --quiet
           haxelib dev swf ${{ github.workspace }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: swf-haxelib
+          path: swf-haxelib
+
+      - name: Add swf run.n
+        run: |
+          cp swf-haxelib/run.n .
 
       - name: Run tests on HashLink
         working-directory: tests
@@ -287,6 +334,7 @@ jobs:
           haxelib run openfl test hl ${{ matrix.lime-flags }}
 
   unit-test-air:
+    needs: package-haxelib
     strategy:
       matrix:
         haxe-version: [3.4.7, 4.0.5, 4.1.5, 4.2.5, 4.3.7]
@@ -311,10 +359,19 @@ jobs:
         run: |
           haxelib install format --quiet
           haxelib install lime --quiet
-          haxelib install openfl --quiet
+          haxelib git openfl ${{ env.OPENFL_REPOSITORY }} ${{ env.OPENFL_REF }} --quiet
           haxelib install utest --quiet
           haxelib dev swf ${{ github.workspace }}
           haxelib run lime config AIR_SDK ${{ env.AIR_HOME }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: swf-haxelib
+          path: swf-haxelib
+
+      - name: Add swf run.n
+        run: |
+          cp swf-haxelib/run.n .
 
       - name: Run tests on Adobe AIR
         working-directory: tests
